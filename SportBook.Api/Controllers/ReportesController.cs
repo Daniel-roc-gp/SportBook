@@ -46,5 +46,38 @@ namespace SportBook.Api.Controllers
 
             return Ok(response);
         }
+
+        [HttpGet("clientes-frecuentes")]
+        public async Task<IActionResult> GetClientesFrecuentes(
+            [FromQuery] DateOnly? desde,
+            [FromQuery] DateOnly? hasta)
+        {
+            if (!desde.HasValue || !hasta.HasValue)
+            {
+                throw new SportBook.Core.Exceptions.BusinessException(
+                    "Debes indicar las fechas desde y hasta.",
+                    System.Net.HttpStatusCode.BadRequest);
+            }
+
+            if (desde.Value > hasta.Value)
+            {
+                throw new SportBook.Core.Exceptions.BusinessException(
+                    "La fecha desde no puede ser posterior a la fecha hasta.",
+                    System.Net.HttpStatusCode.BadRequest);
+            }
+
+            var reportes = await _reportesService.GetClientesFrecuentesAsync(
+                desde.Value,
+                hasta.Value);
+
+            var resultado =
+                _mapper.Map<IEnumerable<ReporteClientesFrecuentesDto>>(reportes);
+
+            var response =
+                new ApiResponse<IEnumerable<ReporteClientesFrecuentesDto>>(
+                    resultado);
+
+            return Ok(response);
+        }
     }
 }

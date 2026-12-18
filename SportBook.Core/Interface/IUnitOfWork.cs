@@ -17,6 +17,8 @@ namespace SportBook.Core.Interfaces
 
         IReportesRepository ReportesRepository { get; }
 
+        IBaseRepository<BloqueoCancha> BloqueoCanchaRepository { get; }
+
         void SaveChanges();
 
         Task SaveChangesAsync();

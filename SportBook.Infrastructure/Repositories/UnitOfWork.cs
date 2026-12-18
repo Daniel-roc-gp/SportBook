@@ -25,6 +25,7 @@ namespace SportBook.Infrastructure.Repositories
         private IBaseRepository<EstadoReserva>? _estadoReservaRepository;
         private IBaseRepository<Rol>? _rolRepository;
         private IBaseRepository<TipoCancha>? _tipoCanchaRepository;
+        private IBaseRepository<BloqueoCancha>? _bloqueoCanchaRepository;
 
         private IDbContextTransaction? _efTransaction;
 
@@ -71,6 +72,10 @@ namespace SportBook.Infrastructure.Repositories
         public IBaseRepository<TipoCancha> TipoCanchaRepository =>
             _tipoCanchaRepository ??=
                 new BaseRepository<TipoCancha>(_context);
+
+        public IBaseRepository<BloqueoCancha> BloqueoCanchaRepository =>
+            _bloqueoCanchaRepository ??=
+                new BaseRepository<BloqueoCancha>(_context);
 
         public IReportesRepository ReportesRepository =>
             _reportesRepository;

@@ -22,5 +22,12 @@ namespace SportBook.Services.Services
             return await _unitOfWork.ReportesRepository
                 .GetReservasPorCanchaAsync(limit);
         }
+
+        public async Task<IEnumerable<ReporteClientesFrecuentes>>
+            GetClientesFrecuentesAsync(DateOnly desde, DateOnly hasta)
+        {
+            return await _unitOfWork.ReportesRepository
+                .GetClientesFrecuentesAsync(desde, hasta);
+        }
     }
 }

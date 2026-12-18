@@ -191,6 +191,11 @@ namespace SportBook.Api.Controllers
                             "La cantidad de jugadores supera la capacidad de la cancha.",
                             HttpStatusCode.BadRequest);
 
+                    case "COURT_BLOCKED":
+                        throw new BusinessException(
+                            "No se puede reservar la cancha porque está bloqueada por mantenimiento.",
+                            HttpStatusCode.Conflict);
+
                     case "SLOT_OCCUPIED":
                         throw new BusinessException(
                             "La cancha ya está reservada para ese día y horario.",

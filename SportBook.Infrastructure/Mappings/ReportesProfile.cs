@@ -13,6 +13,9 @@ namespace SportBook.Infrastructure.Mappings
         {
             CreateMap<ReporteReservasCancha, ReporteReservasCanchaDto>()
                 .ReverseMap();
+
+            CreateMap<ReporteClientesFrecuentes, ReporteClientesFrecuentesDto>()
+                .ReverseMap();
         }
     }
 }

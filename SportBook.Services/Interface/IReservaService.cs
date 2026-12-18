@@ -19,5 +19,11 @@ namespace SportBook.Services.Interfaces
             long idEstado);
         Task<IEnumerable<DisponibilidadDto>> GetDisponibilidadAsync(
             DateOnly fecha);
+
+        Task<string> CrearBloqueoAsync(BloqueoCancha bloqueo);
+
+        Task<IEnumerable<BloqueoCanchaDto>> GetBloqueosAsync(
+            DateOnly? fecha = null,
+            long? idCancha = null);
     }
 }

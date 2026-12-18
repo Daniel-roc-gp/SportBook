@@ -30,5 +30,24 @@ namespace SportBook.Infrastructure.Repositories
                 throw;
             }
         }
+
+        public async Task<IEnumerable<ReporteClientesFrecuentes>>
+            GetClientesFrecuentesAsync(DateOnly desde, DateOnly hasta)
+        {
+            try
+            {
+                return await _dapper.QueryAsync<ReporteClientesFrecuentes>(
+                    Reportes.ClientesFrecuentesMySql,
+                    new
+                    {
+                        Desde = desde,
+                        Hasta = hasta
+                    });
+            }
+            catch
+            {
+                throw;
+            }
+        }
     }
 }

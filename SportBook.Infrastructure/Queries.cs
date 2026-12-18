@@ -42,5 +42,35 @@ namespace SportBook.Infrastructure.Queries.Reportes
 
             LIMIT @Limit;
         ";
+        public static string ClientesFrecuentesMySql = @"
+            SELECT
+                u.id_usuario AS IdUsuario,
+                CONCAT(u.nombre, ' ', u.apellido) AS Nombre,
+                u.email AS Email,
+                COUNT(r.id_reserva) AS CantidadReservas,
+                MAX(r.fecha) AS UltimaFechaReserva
+
+            FROM usuario u
+
+            INNER JOIN reserva r
+                ON r.id_usuario = u.id_usuario
+
+            INNER JOIN estado_reserva e
+                ON e.id_estado = r.id_estado
+
+            WHERE r.fecha BETWEEN @Desde AND @Hasta
+                AND UPPER(e.nombre) <> 'CANCELADA'
+
+            GROUP BY
+                u.id_usuario,
+                u.nombre,
+                u.apellido,
+                u.email
+
+            ORDER BY
+                CantidadReservas DESC,
+                UltimaFechaReserva DESC,
+                u.id_usuario ASC;
+        ";
     }
 }

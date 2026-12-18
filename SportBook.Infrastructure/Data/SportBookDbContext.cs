@@ -17,6 +17,8 @@ namespace SportBook.Infrastructure.Data
 
         public virtual DbSet<Cancha> Canchas { get; set; }
 
+        public virtual DbSet<BloqueoCancha> BloqueosCancha { get; set; }
+
         public virtual DbSet<EstadoReserva> EstadoReservas { get; set; }
 
         public virtual DbSet<Horario> Horarios { get; set; }

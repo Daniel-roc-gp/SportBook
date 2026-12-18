@@ -107,6 +107,16 @@ namespace SportBook.Services.Services
                 return "CAPACITY_EXCEEDED";
             }
 
+            var bloqueos = await _unitOfWork.BloqueoCanchaRepository.GetAll();
+
+            var canchaBloqueada = bloqueos.Any(b =>
+                b.IdCancha == reserva.IdCancha &&
+                b.IdHorario == reserva.IdHorario &&
+                b.Fecha == reserva.Fecha);
+
+            if (canchaBloqueada)
+                return "COURT_BLOCKED";
+
             var reservas =
                 await _unitOfWork.ReservaRepository.GetAll();
 
@@ -332,6 +342,9 @@ namespace SportBook.Services.Services
             var reservas =
                 await _unitOfWork.ReservaRepository.GetAll();
 
+            var bloqueos =
+                await _unitOfWork.BloqueoCanchaRepository.GetAll();
+
             var tipos =
                 await _unitOfWork.TipoCanchaRepository.GetAll();
 
@@ -357,7 +370,12 @@ namespace SportBook.Services.Services
                                 "CANCELADA",
                                 StringComparison.OrdinalIgnoreCase)));
 
-                    if (reserva == null)
+                    var bloqueada = bloqueos.Any(b =>
+                            b.IdCancha == cancha.IdCancha &&
+                            b.IdHorario == horario.IdHorario &&
+                            b.Fecha == fecha);
+
+                    if (reserva == null && !bloqueada)
                     {
                         resultado.Add(new DisponibilidadDto
                         {
@@ -376,6 +394,79 @@ namespace SportBook.Services.Services
             }
 
             return resultado;
+        }
+        public async Task<string> CrearBloqueoAsync(BloqueoCancha bloqueo)
+        {
+            var cancha = await _unitOfWork.CanchaRepository
+                .GetById(bloqueo.IdCancha);
+
+            if (cancha == null || cancha.Activa != true)
+                return "COURT_INVALID";
+
+            var horario = await _unitOfWork.HorarioRepository
+                .GetById(bloqueo.IdHorario);
+
+            if (horario == null || horario.Activo != true)
+                return "SCHEDULE_INVALID";
+
+            var bloqueos = await _unitOfWork.BloqueoCanchaRepository.GetAll();
+
+            if (bloqueos.Any(b =>
+                b.IdCancha == bloqueo.IdCancha &&
+                b.IdHorario == bloqueo.IdHorario &&
+                b.Fecha == bloqueo.Fecha))
+                return "BLOCK_ALREADY_EXISTS";
+
+            var reservas = await _unitOfWork.ReservaRepository.GetAll();
+            var estados = await _unitOfWork.EstadoReservaRepository.GetAll();
+
+            var reservaExistente = reservas.Any(r =>
+                r.IdCancha == bloqueo.IdCancha &&
+                r.IdHorario == bloqueo.IdHorario &&
+                r.Fecha == bloqueo.Fecha &&
+                estados.Any(e =>
+                    e.IdEstado == r.IdEstado &&
+                    !e.Nombre.Equals(
+                        "CANCELADA",
+                        StringComparison.OrdinalIgnoreCase)));
+
+            if (reservaExistente)
+                return "SLOT_OCCUPIED";
+
+            await _unitOfWork.BloqueoCanchaRepository.Add(bloqueo);
+            await _unitOfWork.SaveChangesAsync();
+
+            return "OK";
+        }
+
+        public async Task<IEnumerable<BloqueoCanchaDto>> GetBloqueosAsync(
+            DateOnly? fecha = null,
+            long? idCancha = null)
+        {
+            var bloqueos = await _unitOfWork.BloqueoCanchaRepository.GetAll();
+            var canchas = await _unitOfWork.CanchaRepository.GetAll();
+            var horarios = await _unitOfWork.HorarioRepository.GetAll();
+
+            var resultado =
+                from b in bloqueos
+                join c in canchas on b.IdCancha equals c.IdCancha
+                join h in horarios on b.IdHorario equals h.IdHorario
+                where (!fecha.HasValue || b.Fecha == fecha.Value)
+                   && (!idCancha.HasValue || b.IdCancha == idCancha.Value)
+                orderby b.Fecha
+                select new BloqueoCanchaDto
+                {
+                    IdBloqueo = b.IdBloqueo,
+                    IdCancha = b.IdCancha,
+                    NombreCancha = c.Nombre,
+                    IdHorario = b.IdHorario,
+                    HoraInicio = h.HoraInicio.ToString(),
+                    HoraFin = h.HoraFin.ToString(),
+                    Fecha = b.Fecha,
+                    Motivo = b.Motivo
+                };
+
+            return resultado.ToList();
         }
     }
 }
